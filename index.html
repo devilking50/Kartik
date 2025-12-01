@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>SMM Panel Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{font-family:Arial;max-width:700px;margin:40px auto;padding:20px;}
+    label{margin-top:12px;display:block;font-size:15px}
+    input,select{width:100%;padding:10px;margin-top:6px;border:1px solid #ccc;border-radius:6px}
+    button{margin-top:16px;padding:12px 18px;border:none;background:#0066ff;color:#fff;
+      border-radius:8px;cursor:pointer;font-size:16px}
+    .msg{margin-top:15px;padding:12px;border-radius:6px}
+  </style>
+</head>
+<body>
+<h2>Simple SMM Panel</h2>
+
+<label>Service
+  <select id="service">
+    <option value="insta_reels_views">Instagram Reels Views</option>
+    <option value="insta_likes">Instagram Likes</option>
+    <option value="yt_subs">YouTube Subscribers</option>
+    <option value="yt_views">YouTube Views</option>
+  </select>
+</label>
+
+<label>Link
+  <input id="link" placeholder="https://example.com/post"/>
+</label>
+
+<label>Quantity
+  <input id="quantity" type="number" value="1000" min="100"/>
+</label>
+
+<label><input type="checkbox" id="agree"/> I agree to the terms</label>
+
+<button id="place">Place Order</button>
+
+<div id="status"></div>
+
+<script>
+document.getElementById("place").addEventListener("click", async () => {
+  const service = document.getElementById("service").value;
+  const link = document.getElementById("link").value.trim();
+  const quantity = Number(document.getElementById("quantity").value);
+  const agree = document.getElementById("agree").checked;
+  const status = document.getElementById("status");
+
+  status.innerHTML = ""; status.className = "msg";
+
+  if (!agree) { status.style.background="#ffd6d6"; status.textContent="Please accept terms."; return; }
+  if (!link || quantity < 100) { status.style.background="#ffd6d6"; status.textContent="Invalid link or quantity."; return; }
+
+  const res = await fetch("/api/order", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({service, link, quantity})
+  });
+
+  const data = await res.json();
+  if (res.ok) {
+    status.style.background="#d3ffd6";
+    status.textContent = "Order Placed! ID = " + data.orderId;
+  } else {
+    status.style.background="#ffd6d6";
+    status.textContent = data.error || "Failed";
+  }
+});
+</script>
+
+</body>
+</html>
